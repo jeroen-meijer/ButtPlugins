@@ -28,6 +28,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout CosmicChordsProcessor::creat
     using juce::ParameterID;
     using juce::StringArray;
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
+    const auto decimalAttributes = juce::AudioParameterFloatAttributes()
+        .withStringFromValueFunction ([] (float value, int) { return juce::String (value, 3); })
+        .withValueFromStringFunction ([] (const juce::String& text) { return text.getFloatValue(); });
 
     StringArray roots;
     for (int i = 0; i < 12; ++i) roots.add (cb::noteName (i));
@@ -39,7 +42,14 @@ juce::AudioProcessorValueTreeState::ParameterLayout CosmicChordsProcessor::creat
     layout.add (std::make_unique<juce::AudioParameterFloat> (ParameterID { "spread", 1 }, "Spread",
                     juce::NormalisableRange<float> (0.0f, 1.0f, 0.25f), 0.0f,   // five detents: Close / Bass / Open / Deep / Wide
                     juce::AudioParameterFloatAttributes().withStringFromValueFunction (
-                        [] (float v, int) { return juce::String (cb::spreadLevelName (cb::spreadLevel (v))); })));
+                        [] (float v, int) { return juce::String (cb::spreadLevelName (cb::spreadLevel (v))); })
+                    .withValueFromStringFunction ([] (const juce::String& text)
+                    {
+                        for (int level = 0; level < 5; ++level)
+                            if (text.equalsIgnoreCase (juce::String (cb::spreadLevelName (level))))
+                                return static_cast<float> (level) * 0.25f;
+                        return text.getFloatValue();
+                    })));
     layout.add (std::make_unique<juce::AudioParameterInt> (ParameterID { "octave", 1 }, "Octave", -2, 2, 0));
     layout.add (std::make_unique<juce::AudioParameterInt> (ParameterID { "complexity", 1 }, "Complexity", 0, 3, 1));
     layout.add (std::make_unique<juce::AudioParameterChoice> (ParameterID { "mode", 1 }, "Mode",
@@ -51,12 +61,12 @@ juce::AudioProcessorValueTreeState::ParameterLayout CosmicChordsProcessor::creat
     layout.add (std::make_unique<juce::AudioParameterChoice> (ParameterID { "rate", 1 }, "Rate",
                     names<cb::Rate> (numRates, [] (cb::Rate r) { return cb::rateName (r); }), (int) cb::Rate::Sixteenth));
     layout.add (std::make_unique<juce::AudioParameterFloat> (ParameterID { "gate", 1 }, "Gate",
-                    juce::NormalisableRange<float> (0.1f, 1.0f), 0.8f));
+                    juce::NormalisableRange<float> (0.1f, 1.0f), 0.8f, decimalAttributes));
     layout.add (std::make_unique<juce::AudioParameterFloat> (ParameterID { "swing", 1 }, "Swing",
-                    juce::NormalisableRange<float> (0.0f, 0.6f), 0.0f));
+                    juce::NormalisableRange<float> (0.0f, 0.6f), 0.0f, decimalAttributes));
     layout.add (std::make_unique<juce::AudioParameterInt> (ParameterID { "arpOctaves", 1 }, "Arp Octaves", 1, 3, 1));
     layout.add (std::make_unique<juce::AudioParameterFloat> (ParameterID { "humanize", 1 }, "Humanize",
-                    juce::NormalisableRange<float> (0.0f, 1.0f), 0.0f));
+                    juce::NormalisableRange<float> (0.0f, 1.0f), 0.0f, decimalAttributes));
     layout.add (std::make_unique<juce::AudioParameterBool> (ParameterID { "topline", 1 }, "Top Line", true));
     return layout;
 }

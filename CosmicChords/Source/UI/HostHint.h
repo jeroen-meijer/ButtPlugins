@@ -1,8 +1,7 @@
 #pragma once
 #include "UI/Animated.h"
 
-// Small, dim one-line hint that fades in when previews are requested but the host is not processing
-// ("Select the track in Logic to hear previews"). Purely visual: never takes mouse clicks.
+// Shown when a preview is requested but the host is not processing the track.
 class HostHint : public juce::Component, public Animated
 {
 public:

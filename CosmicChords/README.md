@@ -1,9 +1,24 @@
-# Cosmic Chords – chord generator MIDI FX for Logic Pro
+# Cosmic Chords: chord generator for Bitwig Studio and Logic Pro
 
-Cosmic Chords is an Audio Unit **MIDI FX** plugin built with JUCE (C++). It sits in front
-of any software instrument. You audition chords from the current key, drag them into a
-progression, or pick one from a library of 220, including the Cosmic Pack with top lines. You hear everything through the
-instrument on that track, and you drag the result into Logic as a MIDI region.
+Cosmic Chords is a MIDI plugin built with JUCE (C++), available as CLAP and Audio Unit MIDI FX. It sits before a software instrument. Audition chords from the current key, arrange a progression, or pick one from a library of 220, including the Cosmic Pack with top lines. You hear the result through your instrument and drag it into your DAW as MIDI.
+
+## Build and load the CLAP in Bitwig
+
+```bash
+./build_mac.sh CLAP
+```
+
+This builds a universal Apple Silicon and Intel plugin and installs it in `~/Library/Audio/Plug-Ins/CLAP/CosmicChords.clap`. The first build downloads JUCE, Catch2 and the CLAP JUCE extensions. CLAP is the default when the format argument is omitted.
+
+Newer Xcode versions can require a higher deployment target. For Xcode 27, use:
+
+```bash
+./build_mac.sh CLAP -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0
+```
+
+In Bitwig, add Cosmic Chords before an instrument on an instrument track. Select or arm the track, leave the transport stopped, and click a pad or preview a library progression. Drag **DRAG MIDI** onto a track to create an editable note clip. Starting the host transport stops the plugin's preview loop; play the exported clip for arrangement playback.
+
+If the plugin is missing from the browser, check that Bitwig scans the user CLAP folder and rescan plugins. The build script applies an ad-hoc signature for local use; the plugin is not notarized by Apple.
 
 ## What's inside
 
@@ -60,14 +75,14 @@ instrument on that track, and you drag the result into Logic as a MIDI region.
 The preview and the exported MIDI come from the same generator, so what you hear is
 exactly what you drag out.
 
-## Build it (one time)
+## Build the Audio Unit for Logic Pro
 
 1. Install CMake if you don't have it: `brew install cmake` (or get it from cmake.org).
 2. Open Terminal, go into this folder and run:
 
    ```
    chmod +x build_mac.sh
-   ./build_mac.sh
+   ./build_mac.sh AU
    ```
 
    The script downloads JUCE, builds a universal (Apple Silicon + Intel) Audio Unit and
@@ -84,9 +99,7 @@ exactly what you drag out.
    runs a track's MIDI FX when the track is **selected** (or record-enabled). If nothing
    sounds, Cosmic Chords shows "Select the track in Logic to hear previews".
 
-If Logic doesn't list Cosmic Chords: go to **Logic Pro → Settings → Plug-in Manager**, find
-Cosmic Chords (manufacturer MyPlugins) and click **Reset & Rescan Selection**. If it still
-doesn't show up, quit Logic, run `./build_mac.sh` again and reopen Logic.
+If Logic doesn't list Cosmic Chords: go to **Logic Pro → Settings → Plug-in Manager**, find Cosmic Chords (manufacturer MyPlugins) and click **Reset & Rescan Selection**. If it still doesn't show up, quit Logic, run `./build_mac.sh AU` again and reopen Logic.
 
 ## Troubleshooting
 

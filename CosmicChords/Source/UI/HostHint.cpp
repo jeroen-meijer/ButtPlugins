@@ -3,7 +3,7 @@
 
 using namespace juce;
 
-const char* const HostHint::text = "Select the track in Logic to hear previews";
+const char* const HostHint::text = "Select or arm the track to hear previews";
 
 HostHint::HostHint()
 {

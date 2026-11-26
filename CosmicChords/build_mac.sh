@@ -1,8 +1,14 @@
 #!/bin/bash
-# Builds the Cosmic Chords Audio Unit (MIDI FX) and installs it for Logic Pro.
-# Usage:  cd into this folder, then run:  ./build_mac.sh
+# Usage: ./build_mac.sh [CLAP|AU]
 set -e
 cd "$(dirname "$0")"
+
+format="${1:-CLAP}"
+case "$format" in
+    CLAP|AU) ;;
+    *) echo "Usage: $0 [CLAP|AU]"; exit 1 ;;
+esac
+if [ "$#" -gt 0 ]; then shift; fi
 
 if ! command -v cmake >/dev/null 2>&1; then
     echo "CMake is not installed."
@@ -12,10 +18,19 @@ if ! command -v cmake >/dev/null 2>&1; then
 fi
 
 echo "==> Configuring (downloads JUCE the first time, takes a minute)..."
-cmake -B build-mac -G Xcode ${COSMICCHORDS_CMAKE_ARGS}
+cmake -B build-mac -G Xcode "$@"
 
-echo "==> Building the Audio Unit..."
-cmake --build build-mac --config Release --target CosmicChords_AU
+echo "==> Building $format..."
+cmake --build build-mac --config Release --target "CosmicChords_$format"
+
+if [ "$format" = CLAP ]; then
+    plugin="${HOME}/Library/Audio/Plug-Ins/CLAP/CosmicChords.clap"
+    codesign --force --sign - "$plugin"
+    codesign --verify --strict "$plugin"
+    echo "Done! Installed to $plugin"
+    echo "In Bitwig, add Cosmic Chords before an instrument on the same track."
+    exit 0
+fi
 
 echo "==> Refreshing the macOS plug-in cache..."
 killall -9 AudioComponentRegistrar 2>/dev/null || true

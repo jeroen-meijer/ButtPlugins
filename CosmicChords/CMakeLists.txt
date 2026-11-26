@@ -6,8 +6,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 if(APPLE)
-    set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "" FORCE)
-    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "" FORCE)
+    set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 endif()
 
 include(FetchContent)
@@ -23,7 +23,12 @@ FetchContent_Declare(
     GIT_TAG        v3.7.1
     GIT_SHALLOW    TRUE
 )
-FetchContent_MakeAvailable(JUCE Catch2)
+FetchContent_Declare(
+    clap_juce_extensions
+    GIT_REPOSITORY https://github.com/free-audio/clap-juce-extensions.git
+    GIT_TAG        3837f4a6ed2ab0ba46aba69ae5b7041c7c64ce74
+)
+FetchContent_MakeAvailable(JUCE Catch2 clap_juce_extensions)
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 
 enable_testing()
@@ -82,6 +87,12 @@ target_link_libraries(CosmicChords
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags
+)
+
+clap_juce_extensions_plugin(
+    TARGET CosmicChords
+    CLAP_ID "com.myplugins.cosmicchords"
+    CLAP_FEATURES "note-effect"
 )
 
 # Snapshot tool: renders the editor (and single widgets) to PNGs for headless visual checks.
